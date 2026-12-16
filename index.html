@@ -1,0 +1,2014 @@
+
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A&amp;S Lagunas — Arriendo de Camionetas KYC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brandBlue: '#1d4ed8',
+            brandDark: '#0f172a',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .animate-modal {
+      animation: fadeInScale 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-[#1d4ed8] selection:text-white">
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- =====================================================================
+       1. ENCABEZADO FIJO
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+        <!-- Marca A&S LAGUNAS -->
+        <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1d4ed8] flex items-center justify-center text-white font-black text-base sm:text-lg shadow-sm group-hover:bg-blue-800 transition">
+            A&amp;S
+          </div>
+          <div class="leading-tight">
+            <span class="block font-black text-base sm:text-xl tracking-tight">
+              <span class="text-[#1d4ed8]">A&amp;S</span> <span class="text-[#0f172a]">LAGUNAS</span>
+            </span>
+            <span class="block text-[10px] sm:text-xs font-semibold text-slate-500">
+              Arriendo de Camionetas KYC
+            </span>
+          </div>
+        </a>
+
+        <!-- Navegación Desktop -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+          <a href="#flota" class="hover:text-[#1d4ed8] transition py-2">Flota</a>
+          <a href="#cotizador" class="hover:text-[#1d4ed8] transition py-2">Cotizador</a>
+          <a href="#localidades" class="hover:text-[#1d4ed8] transition py-2">Localidades</a>
+          <a href="#contacto" class="hover:text-[#1d4ed8] transition py-2">Contacto</a>
+        </nav>
+
+        <!-- Estado de Sincronización + Admin + Menú Móvil -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="sync-badge" title="Persistencia local y estructura Firestore ays-lagunas / aysLagunasConfig / availability" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="sync-text" class="hidden sm:inline">Sincronizado · Firestore listo</span>
+            <span class="sm:hidden">Sync</span>
+          </div>
+
+          <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#0f172a] text-white hover:bg-slate-800 transition shadow-sm">
+            <i class="fa-solid fa-lock text-xs text-blue-400"></i>
+            <span>Admin</span>
+          </button>
+
+          <button type="button" id="mobile-menu-btn" aria-label="Abrir menú" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menú Móvil -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+      <a href="#flota" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1d4ed8]">Flota KYC</a>
+      <a href="#cotizador" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1d4ed8]">Cotizador</a>
+      <a href="#localidades" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1d4ed8]">Localidades</a>
+      <a href="#contacto" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-[#1d4ed8]">Contacto</a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. HERO Y REQUISITOS VISIBLES
+       ===================================================================== -->
+  <section class="relative bg-gradient-to-br from-[#0f172a] via-slate-900 to-[#1e3a8a] text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Columna Izquierda -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs sm:text-sm font-semibold">
+            <i class="fa-solid fa-truck-pickup text-blue-400"></i>
+            <span>A&amp;S Lagunas · Arriendo de Camionetas KYC</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+            Arriendo de Camionetas <span class="text-blue-400">KYC</span> con Disponibilidad en Línea
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Flota de 4 camionetas KYC de <strong class="text-white">1.500 kg y 1.700 kg</strong>. Revisa el calendario mensual, calcula tu arriendo con garantía reembolsable sumada al total a pagar al retiro y envía tu reserva directo por WhatsApp.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <a href="#cotizador" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1d4ed8] hover:bg-blue-600 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-900/40 transition">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Ir al Cotizador</span>
+            </a>
+            <a href="https://wa.me/56994348569?text=Hola%20A%26S%20Lagunas%2C%20quisiera%20consultar%20por%20el%20arriendo%20de%20una%20camioneta%20KYC." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg transition">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>WhatsApp +56 9 9434 8569</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Requisitos Visibles y Garantía Reembolsable -->
+        <div class="lg:col-span-5">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 sm:p-7 shadow-2xl space-y-4">
+            <div class="flex items-center gap-2.5 border-b border-white/15 pb-3">
+              <span class="w-8 h-8 rounded-lg bg-[#1d4ed8] flex items-center justify-center text-white text-sm">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </span>
+              <div>
+                <h2 class="font-extrabold text-base sm:text-lg text-white">Requisitos Visibles al Retiro</h2>
+                <p class="text-xs text-slate-300">Documentación obligatoria y garantía reembolsable</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="flex items-start gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">1</span>
+                <div>
+                  <strong class="text-white text-sm block">Licencia de conducir Clase B vigente</strong>
+                  <span class="text-slate-300 text-xs">Documento físico vigente del conductor habilitado.</span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">2</span>
+                <div>
+                  <strong class="text-white text-sm block">Cédula de identidad vigente</strong>
+                  <span class="text-slate-300 text-xs">Documento de identidad al día al momento del retiro.</span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">3</span>
+                <div>
+                  <strong class="text-white text-sm block">Comprobante de domicilio</strong>
+                  <span class="text-slate-300 text-xs">Acreditación vigente de dirección particular o comercial.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Garantía reembolsable sumada al total a pagar al retiro -->
+            <div class="flex items-start gap-3 bg-amber-500/15 border border-amber-400/35 rounded-xl p-3.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-shield-halved text-sm"></i>
+              </span>
+              <div class="text-xs sm:text-sm">
+                <strong class="text-amber-300 block">Garantía Reembolsable (sumada al total a pagar al retiro):</strong>
+                <p class="text-slate-200 text-xs leading-relaxed mt-1">
+                  • <strong>$100.000 CLP</strong> en Santiago<br />
+                  • <strong>$150.000 CLP</strong> fuera de Santiago<br />
+                  <span class="text-slate-300">Se suma al total a pagar al retiro y es reembolsable al devolver la unidad sin daños ni multas.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       3. FLOTA DE 4 CAMIONETAS KYC CON ILUSTRACIONES SVG LATERALES
+       ===================================================================== -->
+  <section id="flota" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">Flota KYC</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#0f172a] mt-1">4 Camionetas KYC Disponibles</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+          Revisa la vista lateral de cada unidad y selecciónala directamente en el cotizador para consultar fechas y tarifas.
+        </p>
+      </div>
+      <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm self-start md:self-auto">
+        <i class="fa-solid fa-truck text-[#1d4ed8]"></i>
+        <span>4 Unidades · 1.500 kg y 1.700 kg</span>
+      </div>
+    </div>
+
+    <!-- Grilla de 4 Unidades -->
+    <div id="fleet-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"></div>
+  </section>
+
+  <!-- =====================================================================
+       4. COTIZADOR CON CALENDARIO INTERACTIVO MENSUAL
+       ===================================================================== -->
+  <section id="cotizador" class="py-14 sm:py-20 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">Cotización y Disponibilidad</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#0f172a] mt-1">Cotizador y Calendario Mensual</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-3xl">
+          Elige la unidad, haz clic en el primer día y luego en el segundo día del calendario para marcar todos los días intermedios (en cualquier orden), valida choques con días ocupados y revisa el total con garantía incluida.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- COLUMNA IZQUIERDA (7 cols): Formulario y Cálculo Automático -->
+        <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
+          <form id="quote-form" class="space-y-5" onsubmit="handleWhatsAppQuote(event)">
+            <!-- Unidad -->
+            <div>
+              <label for="quote-unit" class="block text-sm font-bold text-slate-800 mb-1.5">
+                1. Unidad KYC
+              </label>
+              <select id="quote-unit" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]">
+                <option value="1">Unidad #1 — KYC X5 Cabina Simple (1.700 kg, carrocería plana sin rejilla)</option>
+                <option value="2">Unidad #2 — KYC X5 Cabina Simple (1.700 kg, carrocería plana sin rejilla)</option>
+                <option value="3">Unidad #3 — KYC Gran Mamut T3 (1.500 kg, cabina más alta y carrocería plana sin rejilla)</option>
+                <option value="4">Unidad #4 — KYC X5 Doble Cabina (1.500 kg, cabina doble y carrocería con rejillas tubulares blancas)</option>
+              </select>
+            </div>
+
+            <!-- Fechas de Inicio y Término -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="quote-start" class="block text-sm font-bold text-slate-800 mb-1.5">
+                  2. Fecha de inicio
+                </label>
+                <input type="date" id="quote-start" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+              </div>
+              <div>
+                <label for="quote-end" class="block text-sm font-bold text-slate-800 mb-1.5">
+                  3. Fecha de término
+                </label>
+                <input type="date" id="quote-end" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+              </div>
+            </div>
+
+            <!-- Validación de Choque de Fechas -->
+            <div id="date-conflict-alert" class="hidden rounded-xl bg-red-50 border border-red-200 p-3.5 text-red-800 text-xs sm:text-sm flex items-start gap-2.5">
+              <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5 shrink-0"></i>
+              <div id="date-conflict-message"></div>
+            </div>
+
+            <!-- Localidad / Destino -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="quote-locality" class="block text-sm font-bold text-slate-800">
+                  4. Localidad / Destino (hasta $75.000/día)
+                </label>
+                <a href="#localidades" class="text-xs font-semibold text-[#1d4ed8] hover:underline">Ver tarifario</a>
+              </div>
+              <select id="quote-locality" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]"></select>
+            </div>
+
+            <!-- Nombre o Empresa y Teléfono / WhatsApp -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="quote-client-name" class="block text-sm font-bold text-slate-800 mb-1.5">
+                  5. Nombre o empresa
+                </label>
+                <input type="text" id="quote-client-name" required placeholder="Ej: Juan Pérez / Empresa SpA" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+              </div>
+              <div>
+                <label for="quote-client-phone" class="block text-sm font-bold text-slate-800 mb-1.5">
+                  6. Teléfono / WhatsApp
+                </label>
+                <input type="tel" id="quote-client-phone" required placeholder="Ej: +56 9 9434 8569" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+              </div>
+            </div>
+
+            <!-- Desglose Automático -->
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3 shadow-inner">
+              <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600">
+                <span>Tarifa diaria (<strong id="summary-locality-name" class="text-slate-900">Santiago</strong>):</span>
+                <span id="summary-daily-rate" class="font-bold text-slate-900">$50.000 CLP</span>
+              </div>
+              <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600">
+                <span>Cantidad de días:</span>
+                <span id="summary-days-count" class="font-bold text-slate-900">2 días</span>
+              </div>
+              <div class="flex items-center justify-between text-xs sm:text-sm text-slate-700 pt-1.5 border-t border-slate-100">
+                <span class="font-semibold">Subtotal arriendo (tarifa diaria × días):</span>
+                <span id="summary-subtotal-rent" class="font-extrabold text-slate-900">$100.000 CLP</span>
+              </div>
+
+              <!-- Garantía Reembolsable Sumada al Total -->
+              <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-start gap-2 text-amber-900">
+                  <i class="fa-solid fa-shield-halved text-amber-600 mt-0.5 shrink-0"></i>
+                  <div>
+                    <strong id="summary-deposit-label">Garantía reembolsable (Santiago):</strong>
+                    <span class="block text-[11px] text-amber-800">Pagada al retiro, sumada al total y devuelta sin daños ni multas.</span>
+                  </div>
+                </div>
+                <span id="summary-deposit-amount" class="font-extrabold text-amber-900 shrink-0">+ $100.00
+</div>
+
+              <!-- Total a Pagar al Retiro -->
+              <div class="border-t border-slate-200 pt-3 flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs font-black uppercase tracking-wider text-slate-500">Total a Pagar al Retiro</span>
+                  <span class="text-[11px] text-slate-500">Subtotal arriendo + garantía reembolsable</span>
+                </div>
+                <span id="summary-total-rent" class="text-2xl sm:text-3xl font-black text-[#1d4ed8]">$200.000 CLP</span>
+              </div>
+
+              <!-- Requisitos recordados -->
+              <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[11px] sm:text-xs text-slate-700">
+                <span class="font-bold text-[#0f172a] block sm:inline mr-1">
+                  <i class="fa-solid fa-file-circle-check text-[#1d4ed8] mr-1"></i>Requisitos al retiro:
+                </span>
+                <span>Licencia de conducir Clase B vigente, cédula de identidad vigente y comprobante de domicilio.</span>
+              </div>
+            </div>
+
+            <!-- Botón Enviar Cotización / Reserva por WhatsApp -->
+            <button type="submit" id="submit-whatsapp-btn" class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-base shadow-lg shadow-emerald-600/20 transition">
+              <i class="fa-brands fa-whatsapp text-xl"></i>
+              <span>Enviar cotización / reserva por WhatsApp</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- COLUMNA DERECHA (5 cols): Calendario Interactivo Mensual del Cotizador -->
+        <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#1d4ed8]">Disponibilidad por Unidad</span>
+              <h3 id="calendar-unit-title" class="text-base sm:text-lg font-extrabold text-[#0f172a]">Unidad #1 — KYC X5 Cabina Simple</h3>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="cal-prev-month" aria-label="Mes anterior" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 transition shadow-sm">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button type="button" id="cal-next-month" aria-label="Mes siguiente" class="w-9 h-9 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 transition shadow-sm">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Caja Mensual -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-center font-extrabold text-slate-900 capitalize mb-3 text-sm sm:text-base" id="cal-month-label">
+              Diciembre 2026
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 uppercase mb-2">
+              <div>Lun</div>
+              <div>Mar</div>
+              <div>Mié</div>
+              <div>Jue</div>
+              <div>Vie</div>
+              <div>Sáb</div>
+              <div>Dom</div>
+            </div>
+
+            <div id="calendar-days-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+          </div>
+
+          <!-- Leyenda -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block"></span>
+              <span>Disponible</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-[#1d4ed8] inline-block"></span>
+              <span>Rango seleccionado</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-red-100 border border-red-300 inline-block"></span>
+              <span>Ocupado</span>
+            </div>
+          </div>
+
+          <p id="quote-range-hint" class="text-xs text-slate-500 leading-relaxed">
+            <i class="fa-solid fa-circle-info text-[#1d4ed8] mr-1"></i>
+            Haz clic en un día inicial y luego en un día final para marcar automáticamente todos los días intermedios.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       5. TARIFARIO DE LOCALIDADES (SOLO <= $75.000/DÍA) CON BUSCADOR
+       ===================================================================== -->
+  <section id="localidades" class="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">Cobertura Vigente</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#0f172a] mt-1">Tarifario por Zona (Hasta $75.000/día)</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+          Localidades vigentes con tarifa diaria de hasta <strong class="text-slate-900">$75.000 CLP</strong> (Santiago a <strong class="text-slate-900">$50.000/día</strong>). Garantía reembolsable: <strong class="text-slate-900">$100.000</strong> en Santiago y <strong class="text-slate-900">$150.000</strong> fuera de Santiago.
+        </p>
+      </div>
+
+      <!-- Buscador -->
+      <div class="w-full lg:w-80">
+        <label for="locality-search" class="sr-only">Buscar localidad</label>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="locality-search" placeholder="Buscar localidad..." class="w-full pl-10 pr-9 py-3 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] shadow-sm" />
+          <button type="button" id="clear-search-btn" aria-label="Limpiar búsqueda" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros por Zona -->
+    <div id="zone-filters" class="flex flex-wrap gap-2 mb-8">
+      <button type="button" data-zone="ALL" class="zone-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1d4ed8] text-white shadow-sm transition">
+        Todas (25)
+      </button>
+      <button type="button" data-zone="Zona Centro" class="zone-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition">
+        Zona Centro (10)
+      </button>
+      <button type="button" data-zone="Litoral Central" class="zone-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition">
+        Litoral Central (6)
+      </button>
+      <button type="button" data-zone="Zona Costa y Norte Chico" class="zone-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition">
+        Zona Costa y Norte Chico (6)
+      </button>
+      <button type="button" data-zone="Zona Sur" class="zone-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition">
+        Zona Sur (3)
+      </button>
+      <button type="button" data-zone="Zona Norte" class="zone-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition">
+        Zona Norte (0)
+      </button>
+    </div>
+
+    <!-- Grilla de Localidades -->
+    <div id="localities-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+
+    <div id="no-localities-msg" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+      <i class="fa-solid fa-map-location-dot text-3xl text-slate-300 mb-2"></i>
+      <p id="no-localities-title" class="font-bold text-slate-700">No hay localidades vigentes en esta zona o búsqueda</p>
+      <p id="no-localities-sub" class="text-xs text-slate-500 mt-1">Solo se muestran destinos con tarifa de $75.000/día o menos.</p>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       6. CONTACTO DIRECTO Y FOOTER
+       ===================================================================== -->
+  <section id="contacto" class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-3xl bg-[#0f172a] text-white p-7 sm:p-10 lg:p-12 shadow-xl">
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="space-y-3 max-w-2xl">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+            <i class="fa-brands fa-whatsapp"></i> Contacto Directo
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight">
+            Reserva y consultas con A&amp;S Lagunas
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Escríbenos directamente a nuestro WhatsApp oficial para confirmar disponibilidad, coordinar el retiro y revisar la documentación requerida.
+          </p>
+          <div class="flex flex-wrap gap-x-4 gap-y-2 pt-1 text-xs sm:text-sm text-slate-300">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-id-card text-blue-400"></i> Licencia de conducir Clase B vigente</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-address-card text-blue-400"></i> Cédula de identidad vigente</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-house-circle-check text-blue-400"></i> Comprobante de domicilio</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-amber-400"></i> Garantía $100.000 Stgo / $150.000 fuera de Santiago</span>
+          </div>
+        </div>
+
+        <div class="w-full lg:w-auto flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+          <a href="https://wa.me/56994348569?text=Hola%20A%26S%20Lagunas%2C%20me%20gustar%C3%ADa%20consultar%20por%20el%20arriendo%20de%20una%20camioneta%20KYC." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base shadow-lg transition">
+            <i class="fa-brands fa-whatsapp text-2xl"></i>
+            <div class="text-left leading-tight">
+              <span class="block text-[11px] font-bold uppercase opacity-80">WhatsApp</span>
+              <span>+56 9 9434 8569</span>
+            </div>
+          </a>
+          <button type="button" onclick="copyPhoneNumber()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 transition">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copiar +56 9 9434 8569</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#1d4ed8] flex items-center justify-center text-white font-black text-sm">
+            A&amp;S
+          </div>
+          <span class="font-extrabold text-white tracking-tight">
+            <span class="text-blue-400">A&amp;S</span> LAGUNAS — Arriendo de Camionetas KYC
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-5 text-xs sm:text-sm">
+          <a href="#flota" class="hover:text-white transition">Flota</a>
+          <a href="#cotizador" class="hover:text-white transition">Cotizador</a>
+          <a href="#localidades" class="hover:text-white transition">Localidades</a>
+          <a href="#contacto" class="hover:text-white transition">Contacto</a>
+          <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white font-semibold transition">
+            <i class="fa-solid fa-lock text-xs text-blue-400"></i>
+            <span>Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>&copy; <span id="footer-year"></span> A&amp;S Lagunas. Arriendo de Camionetas KYC.</p>
+        <p>Requisitos: Licencia Clase B vigente · Cédula de identidad vigente · Comprobante de domicilio.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       7. MODAL PANEL DE ADMINISTRACIÓN (PIN 070484 + LIBERAR FECHAS)
+       ===================================================================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
+      <!-- Cabecera Modal -->
+      <div class="bg-[#0f172a] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#1d4ed8] flex items-center justify-center">
+            <i class="fa-solid fa-sliders text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg leading-tight">Panel de Administración</h3>
+            <p class="text-[11px] text-slate-300">
+              Firestore: <code class="text-blue-300">ays-lagunas</code> / <code class="text-blue-300">aysLagunasConfig</code> / <code class="text-blue-300">availability</code>
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAdminModal()" aria-label="Cerrar modal" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Vista Login con PIN 070484 -->
+      <div id="admin-login-view" class="p-6 sm:p-8 space-y-5">
+        <div class="text-center max-w-sm mx-auto space-y-2">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center mx-auto text-xl">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h4 class="text-lg font-extrabold text-slate-900">Acceso Protegido por PIN</h4>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Ingresa el PIN de administrador para bloquear o liberar rangos de fechas y gestionar respaldos.
+          </p>
+        </div>
+
+        <form onsubmit="handleAdminPinSubmit(event)" class="max-w-xs mx-auto space-y-4">
+          <div>
+            <label for="admin-pin-input" class="sr-only">PIN</label>
+            <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="6" placeholder="••••••" required class="w-full text-center tracking-[0.5em] font-black text-xl rounded-xl border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+            <p id="admin-pin-error" class="hidden text-xs font-semibold text-red-600 text-center mt-2">
+              PIN incorrecto. Inténtalo nuevamente.
+            </p>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#1d4ed8] hover:bg-blue-700 text-white font-bold text-sm shadow transition">
+            Ingresar al Panel
+          </button>
+        </form>
+      </div>
+
+      <!-- Vista Dashboard Admin -->
+      <div id="admin-dashboard-view" class="hidden p-5 sm:p-6 space-y-6 max-h-[84vh] overflow-y-auto">
+        <!-- Barra Superior de Estado -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="space-y-0.5">
+            <span class="font-bold text-slate-800 block">Persistencia Local + Estructura Firestore</span>
+            <span class="text-slate-500 block">
+              Documento objetivo: <code class="text-slate-800 font-semibold">ays-lagunas / aysLagunasConfig / availability</code>
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold self-start sm:self-center shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Respaldo Local Activo
+          </span>
+        </div>
+
+        <!-- Grid Admin: Calendario Interactivo (Dos Clics) + Bloquear / Liberar Fechas Seleccionadas -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Calendario Interactivo Mensual para Seleccionar Día Inicial y Día Final -->
+          <div class="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8]">Selección Visual</span>
+                <h4 id="admin-cal-unit-title" class="text-sm font-extrabold text-[#0f172a]">Unidad #1 — KYC X5 Cabina Simple</h4>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="admin-cal-prev" aria-label="Mes anterior admin" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 text-xs">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" id="admin-cal-next" aria-label="Mes siguiente admin" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 text-xs">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div id="admin-cal-month-label" class="text-center font-extrabold text-slate-900 capitalize mb-2 text-xs sm:text-sm">
+                Diciembre 2026
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase mb-1.5">
+                <div>Lun</div>
+                <div>Mar</div>
+                <div>Mié</div>
+                <div>Jue</div>
+                <div>Vie</div>
+                <div>Sáb</div>
+                <div>Dom</div>
+              </div>
+              <div id="admin-calendar-days-grid" class="grid grid-cols-7 gap-1 text-center select-none"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+              <span id="admin-range-hint"><strong>Tip:</strong> Marca el 1er día y luego el 2do día para seleccionar o liberar un rango.</span>
+              <button type="button" onclick="clearAdminDraftRange()" class="font-bold text-[#1d4ed8] hover:underline">
+                Limpiar selección
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario para Bloquear o Liberar Fechas Seleccionadas -->
+          <div class="lg:col-span-6 bg-blue-50/60 border border-blue-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <h4 class="font-extrabold text-sm sm:text-base text-[#0f172a] flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-[#1d4ed8]"></i>
+              <span>Bloquear / Liberar Rango de Fechas</span>
+            </h4>
+
+            <form onsubmit="handleAddBlockedRange(event)" class="space-y-3.5">
+              <div>
+                <label for="admin-unit-select" class="block text-xs font-bold text-slate-700 mb-1">Unidad</label>
+                <select id="admin-unit-select" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold">
+                  <option value="1">Unidad #1 — KYC X5 Cabina Simple</option>
+                  <option value="2">Unidad #2 — KYC X5 Cabina Simple</option>
+                  <option value="3">Unidad #3 — KYC Gran Mamut T3</option>
+                  <option value="4">Unidad #4 — KYC X5 Doble Cabina</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="admin-range-start" class="block text-xs font-bold text-slate-700 mb-1">Fecha inicio</label>
+                  <input type="date" id="admin-range-start" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label for="admin-range-end" class="block text-xs font-bold text-slate-700 mb-1">Fecha término</label>
+                  <input type="date" id="admin-range-end" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label for="admin-range-note" class="block text-xs font-bold text-slate-700 mb-1">Nota opcional (para bloqueos)</label>
+                <input type="text" id="admin-range-note" placeholder="Ej: Reserva cliente / Mantención / Traslado" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button type="submit" class="w-full py-2.5 px-3.5 rounded-xl bg-[#1d4ed8] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-ban"></i>
+                  <span>Bloquear Rango</span>
+                </button>
+
+                <button type="button" onclick="handleReleaseSelectedDates()" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-unlock"></i>
+                  <span>Liberar Fechas Seleccionadas</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Listado de Rangos Ocupados con Opción de Eliminar / Liberar -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sm sm:text-base text-slate-900">Rangos Ocupados Registrados</h4>
+            <span id="admin-ranges-count" class="text-xs font-bold text-slate-500">0 rangos</span>
+          </div>
+          <div id="admin-ranges-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Exportar / Importar JSON y Cerrar Sesión -->
+        <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportAvailabilityJSON()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+              <i class="fa-solid fa-download"></i>
+              <span>Exportar JSON</span>
+            </button>
+            <label class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold cursor-pointer transition">
+              <i class="fa-solid fa-upload"></i>
+              <span>Importar JSON</span>
+              <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importAvailabilityJSON(event)" />
+            </label>
+          </div>
+
+          <button type="button" onclick="logoutAdmin()" class="text-xs font-bold text-red-600 hover:text-red-700 px-3 py-2 rounded-xl hover:bg-red-50 transition">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT COMPLETO
+       ===================================================================== -->
+  <script>
+    /* ---------------------------------------------------------------------
+       1. CONSTANTES Y DATOS (SOLO LOCALIDADES <= $75.000 CLP/DÍA)
+       --------------------------------------------------------------------- */
+    const WHATSAPP_NUMBER = '56994348569';
+    const ADMIN_PIN = '070484';
+    const STORAGE_KEY = 'ays_lagunas_availability_v1';
+    const MAX_ALLOWED_RATE = 75000;
+
+    // Flota de 4 camionetas KYC exactas
+    const FLEET_UNITS = [
+      {
+        id: 1,
+        code: 'Unidad #1',
+        name: 'KYC X5 Cabina Simple',
+        capacity: '1.700 kg',
+        cabin: 'Cabina Simple',
+        bodywork: 'Carrocería plana sin rejilla',
+        svgType: 'x5_simple',
+      },
+      {
+        id: 2,
+        code: 'Unidad #2',
+        name: 'KYC X5 Cabina Simple',
+        capacity: '1.700 kg',
+        cabin: 'Cabina Simple',
+        bodywork: 'Carrocería plana sin rejilla',
+        svgType: 'x5_simple',
+      },
+      {
+        id: 3,
+        code: 'Unidad #3',
+        name: 'KYC Gran Mamut T3',
+        capacity: '1.500 kg',
+        cabin: 'Cabina más alta',
+        bodywork: 'Carrocería plana sin rejilla',
+        svgType: 'mamut_t3',
+      },
+      {
+        id: 4,
+        code: 'Unidad #4',
+        name: 'KYC X5 Doble Cabina',
+        capacity: '1.500 kg',
+        cabin: 'Doble Cabina',
+        bodywork: 'Carrocería con rejillas tubulares blancas',
+        svgType: 'x5_doble',
+      },
+    ];
+
+    // Tarifario vigente: únicamente localidades con tarifa diaria <= $75.000 CLP
+    const RAW_LOCALITIES = [
+      // Zona Centro (10 localidades <= $75.000)
+      { name: 'Santiago', price: 50000, zone: 'Zona Centro', isSantiago: true },
+      { name: 'Rancagua', price: 65000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'San Fernando', price: 65000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Santa Cruz', price: 65000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Lolol', price: 65000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Curicó', price: 70000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Talca', price: 70000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Constitución', price: 75000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Linares', price: 70000, zone: 'Zona Centro', isSantiago: false },
+      { name: 'Cauquenes', price: 75000, zone: 'Zona Centro', isSantiago: false },
+
+      // Litoral Central (6 localidades <= $75.000)
+      { name: 'San Antonio', price: 65000, zone: 'Litoral Central', isSantiago: false },
+      { name: 'Santo Domingo', price: 65000, zone: 'Litoral Central', isSantiago: false },
+      { name: 'Cartagena', price: 65000, zone: 'Litoral Central', isSantiago: false },
+      { name: 'El Tabo', price: 65000, zone: 'Litoral Central', isSantiago: false },
+      { name: 'El Quisco', price: 65000, zone: 'Litoral Central', isSantiago: false },
+      { name: 'Algarrobo', price: 65000, zone: 'Litoral Central', isSantiago: false },
+
+      // Zona Costa y Norte Chico (6 localidades <= $75.000)
+      { name: 'Quillota', price: 65000, zone: 'Zona Costa y Norte Chico', isSantiago: false },
+      { name: 'La Calera', price: 65000, zone: 'Zona Costa y Norte Chico', isSantiago: false },
+      { name: 'Viña del Mar', price: 65000, zone: 'Zona Costa y Norte Chico', isSantiago: false },
+      { name: 'Valparaíso', price: 65000, zone: 'Zona Costa y Norte Chico', isSantiago: false },
+      { name: 'Los Molles', price: 75000, zone: 'Zona Costa y Norte Chico', isSantiago: false },
+      { name: 'Pichidangui', price: 75000, zone: 'Zona Costa y Norte Chico', isSantiago: false },
+
+      // Zona Sur (3 localidades <= $75.000)
+      { name: 'Chillán', price: 70000, zone: 'Zona Sur', isSantiago: false },
+      { name: 'Concepción', price: 75000, zone: 'Zona Sur', isSantiago: false },
+      { name: 'Talcahuano', price: 75000, zone: 'Zona Sur', isSantiago: false },
+    ];
+
+    const LOCALITIES = RAW_LOCALITIES.filter((loc) => loc.price <= MAX_ALLOWED_RATE);
+
+    /* ---------------------------------------------------------------------
+       2. ESTADO Y PERSISTENCIA (ESTRUCTURA FIRESTORE PREPARADA)
+       --------------------------------------------------------------------- */
+    const initToday = new Date();
+    const appState = {
+      selectedUnitId: 1,
+      startDate: '',
+      endDate: '',
+      selectedLocality: 'Santiago',
+      calendarYear: initToday.getFullYear(),
+      calendarMonth: initToday.getMonth(),
+      calendarStep: 0,
+      calendarAnchorStart: '',
+      activeZoneFilter: 'ALL',
+      searchQuery: '',
+      isAdminAuthenticated: false,
+      adminUnitId: 1,
+      adminCalYear: initToday.getFullYear(),
+      adminCalMonth: initToday.getMonth(),
+      adminStep: 0,
+      adminAnchorStart: '',
+      adminDraftStart: '',
+      adminDraftEnd: '',
+      // Documento estructurado para Firestore: ays-lagunas / aysLagunasConfig / availability
+      availabilityDoc: {
+        projectId: 'ays-lagunas',
+        collection: 'aysLagunasConfig',
+        document: 'availability',
+        updatedAt: new Date().toISOString(),
+        blockedRanges: [],
+      },
+    };
+
+    function getDepositAmount(localityObj) {
+      return localityObj && localityObj.isSantiago ? 100000 : 150000;
+    }
+
+    function loadAvailabilityFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.blockedRanges)) {
+            appState.availabilityDoc = {
+              ...appState.availabilityDoc,
+              ...parsed,
+            };
+          } else if (parsed && Array.isArray(parsed.bookings)) {
+            appState.availabilityDoc.blockedRanges = parsed.bookings.map((b, idx) => ({
+              id: b.id || `bk_${Date.now()}_${idx}`,
+              unitId: Number(b.unitId) || 1,
+              start: b.start,
+              end: b.end,
+              note: b.note || 'Reserva registrada',
+            }));
+          }
+        }
+      } catch (err) {
+        console.error('Error al cargar disponibilidad local:', err);
+      }
+    }
+
+    // Hook de sincronización preparado para Firestore (ays-lagunas / aysLagunasConfig / availability)
+    async function syncAvailabilityWithFirestoreHook(docPayload) {
+      if (typeof window.aysLagunasFirestoreSync === 'function') {
+        try {
+          await window.aysLagunasFirestoreSync({
+            projectId: 'ays-lagunas',
+            collection: 'aysLagunasConfig',
+            document: 'availability',
+            data: docPayload,
+          });
+        } catch (err) {
+          console.error('Error en hook de Firestore:', err);
+        }
+      }
+    }
+
+    function saveAvailabilityToStorage() {
+      try {
+        appState.availabilityDoc.projectId = 'ays-lagunas';
+        appState.availabilityDoc.collection = 'aysLagunasConfig';
+        appState.availabilityDoc.document = 'availability';
+        appState.availabilityDoc.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.availabilityDoc));
+        syncAvailabilityWithFirestoreHook(appState.availabilityDoc);
+
+        const dot = document.getElementById('sync-dot');
+        const text = document.getElementById('sync-text');
+        if (dot && text) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          text.textContent = 'Sincronizado · Firestore listo';
+        }
+      } catch (err) {
+        console.error('Error al guardar disponibilidad local:', err);
+        showToast('Error al guardar el respaldo local.', 'error');
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       3. ILUSTRACIONES SVG LATERALES DE PERFIL DE LAS 4 CAMIONETAS KYC
+       --------------------------------------------------------------------- */
+    function renderTruckSVG(type, unitNumber) {
+      if (type === 'x5_simple') {
+        return `
+          <svg viewBox="0 0 420 165" class="w-full h-36 sm:h-40 select-none" role="img" aria-label="Perfil lateral KYC X5 Cabina Simple">
+            <ellipse cx="210" cy="148" rx="185" ry="7" fill="#cbd5e1" opacity="0.65" />
+            <rect x="45" y="114" width="320" height="10" rx="3" fill="#0f172a" />
+            <rect x="35" y="96" width="215" height="18" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
+            <line x1="90" y1="96" x2="90" y2="114" stroke="#93c5fd" stroke-width="2" />
+            <line x1="145" y1="96" x2="145" y2="114" stroke="#93c5fd" stroke-width="2" />
+            <line x1="200" y1="96" x2="200" y2="114" stroke="#93c5fd" stroke-width="2" />
+            <rect x="246" y="54" width="6" height="44" rx="2" fill="#0f172a" />
+            <path d="M254 114 L254 46 C254 41 258 38 263 38 L318 38 C326 38 333 43 338 51 L362 76 C368 81 372 88 372 96 L372 114 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M255 92 L371 92 L371 98 L255 98 Z" fill="#1d4ed8" />
+            <path d="M266 47 L315 47 C321 47 326 50 330 55 L348 76 L266 76 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" />
+            <line x1="296" y1="78" x2="296" y2="112" stroke="#cbd5e1" stroke-width="1.5" />
+            <rect x="274" y="83" width="12" height="4" rx="2" fill="#1d4ed8" />
+            <path d="M362 82 L372 84 L372 95 L360 95 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" />
+            <rect x="352" y="102" width="24" height="14" rx="4" fill="#0f172a" />
+            <text x="302" y="108" font-family="Inter, sans-serif" font-size="8.5" font-weight="900" fill="#0f172a">KYC X5 #${unitNumber}</text>
+            <circle cx="105" cy="126" r="22" fill="#0f172a" />
+            <circle cx="105" cy="126" r="11" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+            <circle cx="105" cy="126" r="4" fill="#1d4ed8" />
+            <circle cx="322" cy="126" r="22" fill="#0f172a" />
+            <circle cx="322" cy="126" r="11" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+            <circle cx="322" cy="126" r="4" fill="#1d4ed8" />
+          </svg>
+        `;
+      }
+
+      if (type === 'mamut_t3') {
+        return `
+          <svg viewBox="0 0 420 165" class="w-full h-36 sm:h-40 select-none" role="img" aria-label="Perfil lateral KYC Gran Mamut T3">
+            <ellipse cx="210" cy="148" rx="190" ry="7" fill="#cbd5e1" opacity="0.65" />
+            <rect x="35" y="112" width="340" height="11" rx="3" fill="#0f172a" />
+            <rect x="26" y="92" width="222" height="20" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
+            <line x1="80" y1="92" x2="80" y2="112" stroke="#93c5fd" stroke-width="2" />
+            <line x1="136" y1="92" x2="136" y2="112" stroke="#93c5fd" stroke-width="2" />
+            <line x1="192" y1="92" x2="192" y2="112" stroke="#93c5fd" stroke-width="2" />
+            <rect x="245" y="40" width="6" height="54" rx="2" fill="#0f172a" />
+            <path d="M254 113 L254 31 C254 26 258 22 264 22 L326 22 C335 22 342 27 347 36 L369 70 C374 77 377 85 377 94 L377 113 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M262 22 L318 22 L305 13 L262 13 Z" fill="#1d4ed8" />
+            <path d="M255 88 L376 88 L376 94 L255 94 Z" fill="#1d4ed8" />
+            <path d="M266 33 L323 33 C329 33 334 36 338 42 L355 70 L266 70 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" />
+            <rect x="274" y="78" width="14" height="4" rx="2" fill="#1d4ed8" />
+            <path d="M366 78 L377 81 L377 92 L364 92 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" />
+            <rect x="354" y="100" width="26" height="15" rx="4" fill="#0f172a" />
+            <text x="296" y="105" font-family="Inter, sans-serif" font-size="8.5" font-weight="900" fill="#0f172a">MAMUT T3 #3</text>
+            <circle cx="96" cy="125" r="23" fill="#0f172a" />
+            <circle cx="96" cy="125" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+            <circle cx="96" cy="125" r="4.5" fill="#1d4ed8" />
+            <circle cx="326" cy="125" r="23" fill="#0f172a" />
+            <circle cx="326" cy="125" r="12" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+            <circle cx="326" cy="125" r="4.5" fill="#1d4ed8" />
+          </svg>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 420 165" class="w-full h-36 sm:h-40 select-none" role="img" aria-label="Perfil lateral KYC X5 Doble Cabina con rejillas tubulares blancas">
+          <ellipse cx="210" cy="148" rx="188" ry="7" fill="#cbd5e1" opacity="0.65" />
+          <rect x="38" y="114" width="332" height="10" rx="3" fill="#0f172a" />
+          <g stroke="#1d4ed8" stroke-width="2" fill="#ffffff">
+            <rect x="36" y="54" width="6" height="44" rx="2" />
+            <rect x="86" y="54" width="6" height="44" rx="2" />
+            <rect x="136" y="54" width="6" height="44" rx="2" />
+            <rect x="184" y="54" width="6" height="44" rx="2" />
+            <rect x="34" y="54" width="158" height="5" rx="2.5" />
+            <rect x="34" y="68" width="158" height="5" rx="2.5" />
+            <rect x="34" y="82" width="158" height="5" rx="2.5" />
+          </g>
+          <rect x="32" y="96" width="162" height="18" rx="3" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+          <path d="M196 114 L196 46 C196 41 200 38 205 38 L318 38 C326 38 333 43 338 51 L362 76 C368 81 372 88 372 96 L372 114 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M197 92 L371 92 L371 98 L197 98 Z" fill="#1d4ed8" />
+          <rect x="206" y="47" width="44" height="29" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+          <path d="M260 47 L315 47 C321 47 326 50 330 55 L348 76 L260 76 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round" />
+          <line x1="255" y1="42" x2="255" y2="112" stroke="#94a3b8" stroke-width="1.5" />
+          <rect x="214" y="83" width="11" height="4" rx="2" fill="#1d4ed8" />
+          <rect x="268" y="83" width="11" height="4" rx="2" fill="#1d4ed8" />
+          <path d="M362 82 L372 84 L372 95 L360 95 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" />
+          <rect x="352" y="102" width="24" height="14" rx="4" fill="#0f172a" />
+          <text x="284" y="108" font-family="Inter, sans-serif" font-size="8" font-weight="900" fill="#0f172a">DOBLE CAB. #4</text>
+          <circle cx="96" cy="126" r="22" fill="#0f172a" />
+          <circle cx="96" cy="126" r="11" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+          <circle cx="96" cy="126" r="4" fill="#1d4ed8" />
+          <circle cx="322" cy="126" r="22" fill="#0f172a" />
+          <circle cx="322" cy="126" r="11" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+          <circle cx="322" cy="126" r="4" fill="#1d4ed8" />
+        </svg>
+      `;
+    }
+function renderFleetSection() {
+      const container = document.getElementById('fleet-grid');
+      if (!container) return;
+
+      container.innerHTML = FLEET_UNITS.map((unit) => {
+        const isSelected = Number(appState.selectedUnitId) === unit.id;
+        return `
+          <article class="bg-white rounded-2xl border ${isSelected ? 'border-[#1d4ed8] ring-2 ring-blue-500/20' : 'border-slate-200'} p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center px-3 py-1 rounded-lg bg-[#0f172a] text-white text-xs font-extrabold">
+                  ${unit.code}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-[#1d4ed8] text-xs font-bold">
+                  <i class="fa-solid fa-weight-hanging text-[11px]"></i> ${unit.capacity}
+                </span>
+              </div>
+
+              <div class="bg-slate-50 rounded-xl border border-slate-100 p-3 mb-4">
+                ${renderTruckSVG(unit.svgType, unit.id)}
+              </div>
+
+              <h3 class="text-lg sm:text-xl font-extrabold text-[#0f172a]">${unit.name}</h3>
+              <ul class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-600">
+                <li>• Capacidad de carga: <strong class="text-slate-900">${unit.capacity}</strong></li>
+                <li>• Configuración: <strong class="text-slate-900">${unit.cabin}</strong></li>
+                <li>• Carrocería: <strong class="text-slate-900">${unit.bodywork}</strong></li>
+              </ul>
+            </div>
+
+            <button type="button" onclick="selectUnitForQuote(${unit.id})" class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 ${isSelected ? 'bg-[#1d4ed8] text-white shadow' : 'bg-slate-100 hover:bg-[#1d4ed8] text-slate-900 hover:text-white'}">
+              <i class="fa-solid ${isSelected ? 'fa-circle-check' : 'fa-calendar-check'}"></i>
+              <span>${isSelected ? 'Seleccionada en cotizador' : 'Seleccionar en cotizador'}</span>
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectUnitForQuote(unitId) {
+      appState.selectedUnitId = Number(unitId);
+      const selectEl = document.getElementById('quote-unit');
+      if (selectEl) selectEl.value = String(unitId);
+      renderFleetSection();
+      updateQuoteAndCalendar();
+      document.getElementById('cotizador')?.scrollIntoView({ behavior: 'smooth' });
+      showToast(`Unidad #${unitId} seleccionada en el cotizador.`, 'info');
+    }
+
+    /* ---------------------------------------------------------------------
+       4. UTILIDADES DE FECHAS, RECORTE DE RANGOS Y CÁLCULO
+       --------------------------------------------------------------------- */
+    function formatDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(isoStr) {
+      if (!isoStr) return null;
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysISO(isoStr, deltaDays) {
+      const dt = parseLocalDate(isoStr);
+      if (!dt) return isoStr;
+      dt.setDate(dt.getDate() + deltaDays);
+      return formatDateISO(dt);
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatCLP(amount) {
+      return '$' + Number(amount).toLocaleString('es-CL');
+    }
+
+    function isDateBlockedForUnit(unitId, isoDate) {
+      const ranges = appState.availabilityDoc.blockedRanges || [];
+      return ranges.some(
+        (r) => Number(r.unitId) === Number(unitId) && isoDate >= r.start && isoDate <= r.end
+      );
+    }
+
+    function getConflictingRanges(unitId, startISO, endISO) {
+      if (!startISO || !endISO) return [];
+      const ranges = appState.availabilityDoc.blockedRanges || [];
+      return ranges.filter(
+        (r) => Number(r.unitId) === Number(unitId) && startISO <= r.end && endISO >= r.start
+      );
+    }
+
+    function calculateRentalDays(startISO, endISO) {
+      const d1 = parseLocalDate(startISO);
+      const d2 = parseLocalDate(endISO);
+      if (!d1 || !d2 || d2 < d1) return 0;
+      return Math.floor((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    }
+
+    /* ---------------------------------------------------------------------
+       5. CALENDARIO INTERACTIVO MENSUAL DEL COTIZADOR (SELECCIÓN POR 2 CLICS)
+       --------------------------------------------------------------------- */
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-days-grid');
+      const monthLabel = document.getElementById('cal-month-label');
+      const unitTitle = document.getElementById('calendar-unit-title');
+      const hintEl = document.getElementById('quote-range-hint');
+      if (!grid || !monthLabel || !unitTitle) return;
+
+      const unitObj = FLEET_UNITS.find((u) => u.id === Number(appState.selectedUnitId)) || FLEET_UNITS[0];
+      unitTitle.textContent = `${unitObj.code} — ${unitObj.name}`;
+      monthLabel.textContent = `${MONTH_NAMES[appState.calendarMonth]} ${appState.calendarYear}`;
+
+      if (hintEl) {
+        if (appState.calendarStep === 1 && appState.calendarAnchorStart) {
+          hintEl.innerHTML = `<i class="fa-solid fa-hand-pointer text-[#1d4ed8] mr-1"></i>Día inicial marcado: <strong>${formatDisplayDate(appState.calendarAnchorStart)}</strong>. Haz clic en el segundo día para marcar todo el rango.`;
+        } else {
+          hintEl.innerHTML = `<i class="fa-solid fa-circle-info text-[#1d4ed8] mr-1"></i>Haz clic en un día inicial y luego en un día final para marcar automáticamente todos los días intermedios.`;
+        }
+      }
+
+      const firstDay = new Date(appState.calendarYear, appState.calendarMonth, 1);
+      let startWeekday = firstDay.getDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+
+      const daysInMonth = new Date(appState.calendarYear, appState.calendarMonth + 1, 0).getDate();
+      const todayISO = formatDateISO(new Date());
+
+      let html = '';
+      for (let i = 0; i < startWeekday; i++) {
+        html += `<div class="h-9"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const currentISO = `${appState.calendarYear}-${String(appState.calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const blocked = isDateBlockedForUnit(appState.selectedUnitId, currentISO);
+        const isPast = currentISO < todayISO;
+        const isStart = appState.startDate === currentISO;
+        const isEnd = appState.endDate === currentISO;
+        const inRange =
+          appState.startDate &&
+          appState.endDate &&
+          currentISO >= appState.startDate &&
+          currentISO <= appState.endDate;
+
+        let cls = 'h-9 w-full rounded-lg text-xs font-bold transition flex items-center justify-center ';
+        if (blocked) {
+          cls += 'bg-red-100 text-red-700 border border-red-300 cursor-not-allowed line-through';
+        } else if (isPast) {
+          cls += 'bg-slate-100 text-slate-400 cursor-not-allowed';
+        } else if (isStart || isEnd) {
+          cls += 'bg-[#1d4ed8] text-white shadow-sm ring-2 ring-blue-300';
+        } else if (inRange) {
+          cls += 'bg-blue-100 text-[#1d4ed8] border border-blue-300';
+        } else {
+          cls += 'bg-white text-slate-800 border border-slate-200 hover:border-[#1d4ed8] hover:bg-blue-50';
+        }
+
+        const disabledAttr = blocked || isPast ? 'disabled' : '';
+        html += `
+          <button type="button" ${disabledAttr} onclick="handleCalendarDayClick('${currentISO}')" class="${cls}">
+            ${day}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function handleCalendarDayClick(isoDate) {
+      const startInput = document.getElementById('quote-start');
+      const endInput = document.getElementById('quote-end');
+
+      if (appState.calendarStep === 0) {
+        appState.calendarAnchorStart = isoDate;
+        appState.startDate = isoDate;
+        appState.endDate = isoDate;
+        appState.calendarStep = 1;
+      } else {
+        const anchor = appState.calendarAnchorStart || appState.startDate || isoDate;
+        if (isoDate < anchor) {
+          appState.startDate = isoDate;
+          appState.endDate = anchor;
+        } else {
+          appState.startDate = anchor;
+          appState.endDate = isoDate;
+        }
+        appState.calendarStep = 0;
+        appState.calendarAnchorStart = '';
+      }
+
+      if (startInput) startInput.value = appState.startDate;
+      if (endInput) endInput.value = appState.endDate;
+      updateQuoteAndCalendar();
+    }
+
+    /* ---------------------------------------------------------------------
+       6. COTIZADOR Y ENVÍO POR WHATSAPP
+       --------------------------------------------------------------------- */
+    function populateLocalitiesSelect() {
+      const select = document.getElementById('quote-locality');
+      if (!select) return;
+
+      const zones = [
+        'Zona Centro',
+        'Litoral Central',
+        'Zona Costa y Norte Chico',
+        'Zona Sur',
+      ];
+
+      select.innerHTML = zones
+        .map((zone) => {
+          const items = LOCALITIES.filter((loc) => loc.zone === zone && loc.price <= MAX_ALLOWED_RATE);
+          const options = items
+            .map(
+              (loc) =>
+                `<option value="${loc.name}" ${loc.name === appState.selectedLocality ? 'selected' : ''}>${loc.name} — ${formatCLP(loc.price)}/día</option>`
+            )
+            .join('');
+          return `<optgroup label="${zone} (${items.length})">${options}</optgroup>`;
+        })
+        .join('');
+    }
+
+    function updateQuoteAndCalendar() {
+      const localityObj = LOCALITIES.find((l) => l.name === appState.selectedLocality) || LOCALITIES[0];
+      const days = calculateRentalDays(appState.startDate, appState.endDate);
+      const deposit = getDepositAmount(localityObj);
+
+      const summaryLocality = document.getElementById('summary-locality-name');
+      const summaryDaily = document.getElementById('summary-daily-rate');
+      const summaryDays = document.getElementById('summary-days-count');
+      const summarySubtotal = document.getElementById('summary-subtotal-rent');
+      const summaryDepositLabel = document.getElementById('summary-deposit-label');
+      const summaryDepositAmount = document.getElementById('summary-deposit-amount');
+      const summaryTotal = document.getElementById('summary-total-rent');
+      const conflictAlert = document.getElementById('date-conflict-alert');
+      const conflictMsg = document.getElementById('date-conflict-message');
+      const submitBtn = document.getElementById('submit-whatsapp-btn');
+
+      if (summaryLocality) summaryLocality.textContent = localityObj.name;
+      if (summaryDaily) summaryDaily.textContent = `${formatCLP(localityObj.price)} CLP`;
+      if (summaryDepositLabel) {
+        summaryDepositLabel.textContent = localityObj.isSantiago
+          ? 'Garantía reembolsable (Santiago):'
+          : 'Garantía reembolsable (Fuera de Santiago):';
+      }
+      if (summaryDepositAmount) {
+        summaryDepositAmount.textContent = `+ ${formatCLP(deposit)} CLP`;
+      }
+
+      const conflicts = getConflictingRanges(appState.selectedUnitId, appState.startDate, appState.endDate);
+      let hasError = false;
+
+      if (appState.startDate && appState.endDate && appState.endDate < appState.startDate) {
+        hasError = true;
+        if (conflictAlert && conflictMsg) {
+          conflictAlert.classList.remove('hidden');
+          conflictMsg.innerHTML = `<strong>Rango inválido:</strong> La fecha de término no puede ser anterior a la fecha de inicio.`;
+        }
+      } else if (conflicts.length > 0) {
+        hasError = true;
+        const txt = conflicts.map((c) => `${formatDisplayDate(c.start)} al ${formatDisplayDate(c.end)}`).join(', ');
+        if (conflictAlert && conflictMsg) {
+          conflictAlert.classList.remove('hidden');
+          conflictMsg.innerHTML = `<strong>Choque de fechas:</strong> La Unidad #${appState.selectedUnitId} está ocupada en (${txt}).`;
+        }
+      } else {
+        conflictAlert?.classList.add('hidden');
+      }
+
+      if (days > 0 && !hasError) {
+        const subtotal = localityObj.price * days;
+        const total = subtotal + deposit;
+        if (summaryDays) summaryDays.textContent = `${days} ${days === 1 ? 'día' : 'días'}`;
+        if (summarySubtotal) summarySubtotal.textContent = `${formatCLP(subtotal)} CLP`;
+        if (summaryTotal) summaryTotal.textContent = `${formatCLP(total)} CLP`;
+        if (submitBtn) submitBtn.disabled = false;
+      } else {
+        if (summaryDays) summaryDays.textContent = days > 0 ? `${days} días (con choque)` : 'Selecciona fechas válidas';
+        if (summarySubtotal) summarySubtotal.textContent = '$0 CLP';
+        if (summaryTotal) summaryTotal.textContent = `${formatCLP(deposit)} CLP`;
+        if (submitBtn) submitBtn.disabled = true;
+      }
+
+      renderCalendar();
+    }
+
+    function handleWhatsAppQuote(e) {
+      e.preventDefault();
+
+      const conflicts = getConflictingRanges(appState.selectedUnitId, appState.startDate, appState.endDate);
+      if (conflicts.length > 0) {
+        showToast('Hay fechas ocupadas en el rango seleccionado.', 'error');
+        return;
+      }
+
+      const days = calculateRentalDays(appState.startDate, appState.endDate);
+      if (days <= 0) {
+        showToast('Selecciona un rango de fechas válido.', 'error');
+        return;
+      }
+
+      const unitObj = FLEET_UNITS.find((u) => u.id === Number(appState.selectedUnitId)) || FLEET_UNITS[0];
+      const localityObj = LOCALITIES.find((l) => l.name === appState.selectedLocality) || LOCALITIES[0];
+      const clientName = document.getElementById('quote-client-name').value.trim();
+      const clientPhone = document.getElementById('quote-client-phone').value.trim();
+      const subtotal = localityObj.price * days;
+      const deposit = getDepositAmount(localityObj);
+      const total = subtotal + deposit;
+
+      const lines = [
+        `Hola *A&S Lagunas*, quiero enviar mi cotización / reserva de camioneta KYC:`,
+        ``,
+        `• *Unidad:* ${unitObj.code} — ${unitObj.name} (${unitObj.capacity})`,
+        `• *Fecha inicio:* ${formatDisplayDate(appState.startDate)}`,
+        `• *Fecha término:* ${formatDisplayDate(appState.endDate)} (${days} ${days === 1 ? 'día' : 'días'})`,
+        `• *Localidad:* ${localityObj.name} (${localityObj.zone})`,
+        `• *Tarifa diaria:* ${formatCLP(localityObj.price)} CLP`,
+        `• *Subtotal arriendo:* ${formatCLP(subtotal)} CLP`,
+        `• *Garantía reembolsable (${localityObj.isSantiago ? 'Santiago' : 'Fuera de Santiago'}):* ${formatCLP(deposit)} CLP`,
+        `• *TOTAL A PAGAR AL RETIRO:* ${formatCLP(total)} CLP`,
+        ``,
+        `• *Nombre / Empresa:* ${clientName}`,
+        `• *Teléfono / WhatsApp:* ${clientPhone}`,
+        ``,
+        `_Requisitos al retiro: Licencia de conducir Clase B vigente, cédula de identidad vigente y comprobante de domicilio. Garantía reembolsable al devolver sin daños ni multas._`
+      ];
+
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ---------------------------------------------------------------------
+       7. TARIFARIO DE LOCALIDADES (SOLO <= $75.000/DÍA) CON BUSCADOR
+       --------------------------------------------------------------------- */
+    function renderLocalitiesGrid() {
+      const grid = document.getElementById('localities-grid');
+      const noMsg = document.getElementById('no-localities-msg');
+      const noTitle = document.getElementById('no-localities-title');
+      const noSub = document.getElementById('no-localities-sub');
+      if (!grid || !noMsg) return;
+
+      const q = appState.searchQuery.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      const filtered = LOCALITIES.filter((loc) => {
+        if (loc.price > MAX_ALLOWED_RATE) return false;
+        const matchZone = appState.activeZoneFilter === 'ALL' || loc.zone === appState.activeZoneFilter;
+        const normName = loc.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const normZone = loc.zone.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return matchZone && (!q || normName.includes(q) || normZone.includes(q));
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        noMsg.classList.remove('hidden');
+        if (noTitle) {
+          noTitle.textContent = appState.activeZoneFilter === 'Zona Norte'
+            ? 'Zona Norte sin localidades vigentes (solo se mantienen tarifas hasta $75.000/día)'
+            : 'No se encontraron localidades vigentes con ese filtro';
+        }
+        if (noSub) {
+          noSub.textContent = 'Solo se muestran localidades con tarifa de $75.000 CLP/día o menos.';
+        }
+        return;
+      }
+
+      noMsg.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map((loc) => {
+          const isSelected = loc.name === appState.selectedLocality;
+          const dep = getDepositAmount(loc);
+          return `
+            <button type="button" onclick="selectLocalityFromGrid('${loc.name}')" class="text-left p-4 rounded-2xl border transition flex items-center justify-between gap-3 group ${isSelected ? 'bg-blue-50 border-[#1d4ed8] ring-2 ring-blue-500/20' : 'bg-white border-slate-200 hover:border-[#1d4ed8] hover:shadow-sm'}">
+              <div class="min-w-0">
+                <span class="block text-[11px] font-semibold text-slate-400 truncate">${loc.zone}</span>
+                <span class="block font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-[#1d4ed8] truncate">${loc.name}</span>
+                <span class="block text-[10px] font-medium text-amber-700 mt-0.5">Garantía: ${formatCLP(dep)}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block font-black text-sm sm:text-base text-[#1d4ed8]">${formatCLP(loc.price)}</span>
+                <span class="block text-[10px] font-semibold text-slate-400">/ día</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectLocalityFromGrid(localityName) {
+      appState.selectedLocality = localityName;
+      const select = document.getElementById('quote-locality');
+      if (select) select.value = localityName;
+      renderLocalitiesGrid();
+      updateQuoteAndCalendar();
+      document.getElementById('cotizador')?.scrollIntoView({ behavior: 'smooth' });
+      showToast(`Destino "${localityName}" cargado en el cotizador.`, 'info');
+    }
+
+    /* ---------------------------------------------------------------------
+       8. PANEL DE ADMINISTRACIÓN (PIN 070484 + LIBERAR FECHAS SELECCIONADAS)
+       --------------------------------------------------------------------- */
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (appState.isAdminAuthenticated) {
+        showAdminDashboard();
+      } else {
+        document.getElementById('admin-login-view').classList.remove('hidden');
+        document.getElementById('admin-dashboard-view').classList.add('hidden');
+        const pinInput = document.getElementById('admin-pin-input');
+        if (pinInput) {
+          pinInput.value = '';
+          setTimeout(() => pinInput.focus(), 100);
+        }
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('admin-pin-error')?.classList.add('hidden');
+    }
+
+    function handleAdminPinSubmit(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById('admin-pin-input');
+      const errorEl = document.getElementById('admin-pin-error');
+      if (!pinInput) return;
+
+      if (pinInput.value.trim() === ADMIN_PIN) {
+        appState.isAdminAuthenticated = true;
+        errorEl?.classList.add('hidden');
+        showAdminDashboard();
+        showToast('Panel de administración desbloqueado.', 'success');
+      } else {
+        errorEl?.classList.remove('hidden');
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+
+    function logoutAdmin() {
+      appState.isAdminAuthenticated = false;
+      closeAdminModal();
+      showToast('Sesión cerrada.', 'info');
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('admin-login-view').classList.add('hidden');
+      document.getElementById('admin-dashboard-view').classList.remove('hidden');
+      const unitSelect = document.getElementById('admin-unit-select');
+      if (unitSelect) unitSelect.value = String(appState.adminUnitId);
+      renderAdminCalendar();
+      renderAdminRangesList();
+    }
+
+    function syncAdminRangeInputs() {
+      const startInput = document.getElementById('admin-range-start');
+      const endInput = document.getElementById('admin-range-end');
+      if (!appState.adminDraftStart || !appState.adminDraftEnd) return;
+
+      const minDate = appState.adminDraftStart <= appState.adminDraftEnd ? appState.adminDraftStart : appState.adminDraftEnd;
+      const maxDate = appState.adminDraftStart <= appState.adminDraftEnd ? appState.adminDraftEnd : appState.adminDraftStart;
+
+      if (startInput) startInput.value = minDate;
+      if (endInput) endInput.value = maxDate;
+    }
+
+    function clearAdminDraftRange() {
+      appState.adminStep = 0;
+      appState.adminAnchorStart = '';
+      appState.adminDraftStart = '';
+      appState.adminDraftEnd = '';
+      const startInput = document.getElementById('admin-range-start');
+      const endInput = document.getElementById('admin-range-end');
+      if (startInput) startInput.value = '';
+      if (endInput) endInput.value = '';
+      renderAdminCalendar();
+    }
+
+    function handleAdminDayClick(isoDate) {
+      if (appState.adminStep === 0) {
+        appState.adminAnchorStart = isoDate;
+        appState.adminDraftStart = isoDate;
+        appState.adminDraftEnd = isoDate;
+        appState.adminStep = 1;
+      } else {
+        const anchor = appState.adminAnchorStart || appState.adminDraftStart || isoDate;
+        if (isoDate < anchor) {
+          appState.adminDraftStart = isoDate;
+          appState.adminDraftEnd = anchor;
+        } else {
+          appState.adminDraftStart = anchor;
+          appState.adminDraftEnd = isoDate;
+        }
+        appState.adminStep = 0;
+        appState.adminAnchorStart = '';
+      }
+
+      syncAdminRangeInputs();
+      renderAdminCalendar();
+    }
+
+    function renderAdminCalendar() {
+      const grid = document.getElementById('admin-calendar-days-grid');
+      const monthLabel = document.getElementById('admin-cal-month-label');
+      const unitTitle = document.getElementById('admin-cal-unit-title');
+      const hintEl = document.getElementById('admin-range-hint');
+      if (!grid || !monthLabel || !unitTitle) return;
+
+      const unitObj = FLEET_UNITS.find((u) => u.id === Number(appState.adminUnitId)) || FLEET_UNITS[0];
+      unitTitle.textContent = `${unitObj.code} — ${unitObj.name}`;
+      monthLabel.textContent = `${MONTH_NAMES[appState.adminCalMonth]} ${appState.adminCalYear}`;
+
+      if (hintEl) {
+        if (appState.adminStep === 1 && appState.adminAnchorStart) {
+          hintEl.innerHTML = `<i class="fa-solid fa-hand-pointer text-[#1d4ed8] mr-1"></i>Día inicial: <strong>${formatDisplayDate(appState.adminAnchorStart)}</strong>. Marca el 2do día para cerrar el rango.`;
+        } else {
+          hintEl.innerHTML = `<strong>Tip:</strong> Marca el 1er día y luego el 2do día para seleccionar o liberar un rango.`;
+        }
+      }
+
+      const firstDay = new Date(appState.adminCalYear, appState.adminCalMonth, 1);
+      let startWeekday = firstDay.getDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+      const daysInMonth = new Date(appState.adminCalYear, appState.adminCalMonth + 1, 0).getDate();
+
+      const draftStart = document.getElementById('admin-range-start')?.value || appState.adminDraftStart;
+      const draftEnd = document.getElementById('admin-range-end')?.value || appState.adminDraftEnd;
+      const rangeMin = draftStart && draftEnd ? (draftStart <= draftEnd ? draftStart : draftEnd) : draftStart;
+      const rangeMax = draftStart && draftEnd ? (draftStart <= draftEnd ? draftEnd : draftStart) : draftStart;
+
+      let html = '';
+      for (let i = 0; i < startWeekday; i++) {
+        html += `<div class="h-8"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isoDate = `${appState.adminCalYear}-${String(appState.adminCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isBlocked = isDateBlockedForUnit(appState.adminUnitId, isoDate);
+        const isDraftSelected = rangeMin && rangeMax && isoDate >= rangeMin && isoDate <= rangeMax;
+
+        let cls = 'h-8 w-full rounded-lg text-xs font-bold transition flex items-center justify-center cursor-pointer ';
+        if (isDraftSelected) {
+          cls += 'bg-[#1d4ed8] text-white ring-2 ring-blue-300';
+        } else if (isBlocked) {
+          cls += 'bg-red-100 text-red-700 border border-red-300';
+        } else {
+          cls += 'bg-slate-50 text-slate-800 border border-slate-200 hover:border-[#1d4ed8] hover:bg-blue-50';
+        }
+
+        html += `
+          <button
+            type="button"
+            onclick="handleAdminDayClick('${isoDate}')"
+            class="${cls}"
+          >
+            ${day}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function handleAddBlockedRange(e) {
+      e.preventDefault();
+      const unitId = Number(document.getElementById('admin-unit-select').value);
+      const start = document.getElementById('admin-range-start').value;
+      const end = document.getElementById('admin-range-end').value;
+      const note = document.getElementById('admin-range-note').value.trim();
+
+      if (!start || !end || end < start) {
+        showToast('Verifica que la fecha de término no sea anterior a la de inicio.', 'error');
+        return;
+      }
+
+      const newRange = {
+        id: 'rng_' + Date.now(),
+        unitId,
+        start,
+        end,
+        note: note || 'Bloqueado desde Admin',
+      };
+
+      appState.availabilityDoc.blockedRanges.push(newRange);
+      appState.availabilityDoc.blockedRanges.sort((a, b) => a.start.localeCompare(b.start));
+
+      saveAvailabilityToStorage();
+      clearAdminDraftRange();
+      renderAdminRangesList();
+      updateQuoteAndCalendar();
+      showToast(`Rango bloqueado para Unidad #${unitId}.`, 'success');
+    }
+
+    /**
+     * Libera las fechas seleccionadas para la unidad elegida en el panel admin.
+     * Si el rango a liberar cae en medio de un rango ocupado mayor, lo divide o recorta
+     * conservando los días restantes ocupados.
+     */
+    function handleReleaseSelectedDates() {
+      const unitId = Number(document.getElementById('admin-unit-select').value);
+      const rawStart = document.getElementById('admin-range-start').value;
+      const rawEnd = document.getElementById('admin-range-end').value;
+
+      if (!rawStart && !rawEnd) {
+        showToast('Selecciona primero la fecha de inicio y/o término para liberar.', 'error');
+        return;
+      }
+
+      const start = rawStart || rawEnd;
+      const end = rawEnd || rawStart;
+
+      if (end < start) {
+        showToast('La fecha de término no puede ser anterior a la de inicio.', 'error');
+        return;
+      }
+
+      let releasedAny = false;
+      const updatedRanges = [];
+
+      (appState.availabilityDoc.blockedRanges || []).forEach((r, idx) => {
+        if (Number(r.unitId) !== unitId || r.end < start || r.start > end) {
+          updatedRanges.push(r);
+          return;
+        }
+
+        releasedAny = true;
+
+        // Tramo anterior a la liberación
+        if (r.start < start) {
+          const leftEnd = addDaysISO(start, -1);
+          if (leftEnd >= r.start) {
+            updatedRanges.push({
+              ...r,
+              id: `${r.id}_L_${idx}_${Date.now()}`,
+              start: r.start,
+              end: leftEnd,
+            });
+          }
+        }
+
+        // Tramo posterior a la liberación
+        if (r.end > end) {
+          const rightStart = addDaysISO(end, 1);
+          if (rightStart <= r.end) {
+            updatedRanges.push({
+              ...r,
+              id: `${r.id}_R_${idx}_${Date.now()}`,
+              start: rightStart,
+              end: r.end,
+            });
+          }
+        }
+      });
+
+      if (!releasedAny) {
+        showToast(`No había fechas ocupadas en ese rango para la Unidad #${unitId}.`, 'info');
+        return;
+      }
+
+      appState.availabilityDoc.blockedRanges = updatedRanges.sort((a, b) => a.start.localeCompare(b.start));
+      saveAvailabilityToStorage();
+      clearAdminDraftRange();
+      renderAdminRangesList();
+      updateQuoteAndCalendar();
+      showToast(`Fechas liberadas (${formatDisplayDate(start)} al ${formatDisplayDate(end)}) en Unidad #${unitId}.`, 'success');
+    }
+
+    function deleteBlockedRange(rangeId) {
+      appState.availabilityDoc.blockedRanges = appState.availabilityDoc.blockedRanges.filter(
+        (r) => r.id !== rangeId
+      );
+      saveAvailabilityToStorage();
+      renderAdminCalendar();
+      renderAdminRangesList();
+      updateQuoteAndCalendar();
+      showToast('Rango liberado.', 'info');
+    }
+
+    function renderAdminRangesList() {
+      const container = document.getElementById('admin-ranges-list');
+      const countEl = document.getElementById('admin-ranges-count');
+      if (!container || !countEl) return;
+
+      const ranges = appState.availabilityDoc.blockedRanges || [];
+      countEl.textContent = `${ranges.length} ${ranges.length === 1 ? 'rango' : 'rangos'}`;
+
+      if (ranges.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">
+            No hay rangos ocupados registrados.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = ranges
+        .map((r) => {
+          const unit = FLEET_UNITS.find((u) => u.id === Number(r.unitId));
+          const unitName = unit ? `${unit.code} (${unit.name})` : `Unidad #${r.unitId}`;
+          return `
+            <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-[#1d4ed8]">${unitName}</span>
+                  <span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold">
+                    ${formatDisplayDate(r.start)} → ${formatDisplayDate(r.end)}
+                  </span>
+                </div>
+                <p class="text-slate-600 truncate mt-1">${r.note}</p>
+              </div>
+              <button type="button" onclick="deleteBlockedRange('${r.id}')" title="Eliminar / Liberar rango" class="p-2 rounded-lg text-red-600 hover:bg-red-100 transition shrink-0">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function exportAvailabilityJSON() {
+      const jsonStr = JSON.stringify(appState.availabilityDoc, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ays-lagunas-availability-${formatDateISO(new Date())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON exportado.', 'success');
+    }
+
+    function importAvailabilityJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const list = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed.blockedRanges)
+            ? parsed.blockedRanges
+            : Array.isArray(parsed.bookings)
+            ? parsed.bookings
+            : null;
+
+          if (!list) throw new Error('Estructura inválida');
+
+          appState.availabilityDoc.blockedRanges = list.map((item, index) => ({
+            id: item.id || `imp_${Date.now()}_${index}`,
+            unitId: Number(item.unitId) || 1,
+            start: item.start,
+            end: item.end,
+            note: item.note || 'Importado desde JSON',
+          }));
+
+          saveAvailabilityToStorage();
+          renderAdminCalendar();
+          renderAdminRangesList();
+          updateQuoteAndCalendar();
+          showToast(`Respaldo importado (${list.length} rangos).`, 'success');
+        } catch (err) {
+          showToast('No se pudo importar el archivo JSON.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ---------------------------------------------------------------------
+       9. UTILIDADES UI
+       --------------------------------------------------------------------- */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-red-700 text-white border-red-500',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-modal ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function copyPhoneNumber() {
+      const input = document.createElement('input');
+      input.value = '+56 9 9434 8569';
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast('Número +56 9 9434 8569 copiado.', 'success');
+      } catch (err) {
+        showToast('No se pudo copiar el número.', 'error');
+      }
+      document.body.removeChild(input);
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu')?.classList.add('hidden');
+    }
+
+    /* ---------------------------------------------------------------------
+       10. INICIALIZACIÓN
+       --------------------------------------------------------------------- */
+    document.addEventListener('DOMContentLoaded', () => {
+      const yearEl = document.getElementById('footer-year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      loadAvailabilityFromStorage();
+
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      const todayISO = formatDateISO(today);
+      const tomorrowISO = formatDateISO(tomorrow);
+
+      appState.startDate = todayISO;
+      appState.endDate = tomorrowISO;
+
+      const startInput = document.getElementById('quote-start');
+      const endInput = document.getElementById('quote-end');
+      if (startInput) {
+        startInput.min = todayISO;
+        startInput.value = todayISO;
+        startInput.addEventListener('change', (e) => {
+          appState.startDate = e.target.value;
+          appState.calendarStep = 0;
+          appState.calendarAnchorStart = '';
+          if (appState.endDate < appState.startDate) {
+            appState.endDate = appState.startDate;
+            if (endInput) endInput.value = appState.endDate;
+          }
+          updateQuoteAndCalendar();
+        });
+      }
+      if (endInput) {
+        endInput.min = todayISO;
+        endInput.value = tomorrowISO;
+        endInput.addEventListener('change', (e) => {
+          appState.endDate = e.target.value;
+          appState.calendarStep = 0;
+          appState.calendarAnchorStart = '';
+          updateQuoteAndCalendar();
+        });
+      }
+
+      document.getElementById('quote-unit')?.addEventListener('change', (e) => {
+        appState.selectedUnitId = Number(e.target.value);
+        appState.calendarStep = 0;
+        appState.calendarAnchorStart = '';
+        renderFleetSection();
+        updateQuoteAndCalendar();
+      });
+
+      populateLocalitiesSelect();
+      document.getElementById('quote-locality')?.addEventListener('change', (e) => {
+        appState.selectedLocality = e.target.value;
+        renderLocalitiesGrid();
+        updateQuoteAndCalendar();
+      });
+
+      document.getElementById('cal-prev-month')?.addEventListener('click', () => {
+        appState.calendarMonth--;
+        if (appState.calendarMonth < 0) {
+          appState.calendarMonth = 11;
+          appState.calendarYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-next-month')?.addEventListener('click', () => {
+        appState.calendarMonth++;
+        if (appState.calendarMonth > 11) {
+          appState.calendarMonth = 0;
+          appState.calendarYear++;
+        }
+        renderCalendar();
+      });
+
+      const searchInput = document.getElementById('locality-search');
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (searchInput && clearBtn) {
+        searchInput.addEventListener('input', (e) => {
+          appState.searchQuery = e.target.value;
+          clearBtn.classList.toggle('hidden', !appState.searchQuery);
+          renderLocalitiesGrid();
+        });
+        clearBtn.addEventListener('click', () => {
+          appState.searchQuery = '';
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderLocalitiesGrid();
+        });
+      }
+
+      document.querySelectorAll('.zone-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.zone-tab').forEach((b) => {
+            b.className = 'zone-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-300 transition';
+          });
+          btn.className = 'zone-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1d4ed8] text-white shadow-sm transition';
+          appState.activeZoneFilter = btn.dataset.zone;
+          renderLocalitiesGrid();
+        });
+      });
+
+      document.getElementById('admin-unit-select')?.addEventListener('change', (e) => {
+        appState.adminUnitId = Number(e.target.value);
+        appState.adminStep = 0;
+        appState.adminAnchorStart = '';
+        renderAdminCalendar();
+      });
+
+    document.getElementById('admin-range-end')?.addEventListener('change', () => {
+        appState.adminStep = 0;
+        appState.adminAnchorStart = '';
+        renderAdminCalendar();
+      });
+
+      document.getElementById('admin-cal-prev')?.addEventListener('click', () => {
+        appState.adminCalMonth--;
+        if (appState.adminCalMonth < 0) {
+          appState.adminCalMonth = 11;
+          appState.adminCalYear--;
+        }
+        renderAdminCalendar();
+      });
+
+      document.getElementById('admin-cal-next')?.addEventListener('click', () => {
+        appState.adminCalMonth++;
+        if (appState.adminCalMonth > 11) {
+          appState.adminCalMonth = 0;
+          appState.adminCalYear++;
+        }
+        renderAdminCalendar();
+      });
+
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        document.getElementById('mobile-menu')?.classList.toggle('hidden');
+      });
+
+      document.getElementById('admin-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'admin-modal') closeAdminModal();
+      });
+
+      renderFleetSection();
+      renderLocalitiesGrid();
+      updateQuoteAndCalendar();
+    });
+  </script>
+</body>
+</html>
+```
